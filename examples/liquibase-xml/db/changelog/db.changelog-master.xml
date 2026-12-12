@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="1" author="demo">
+        <createTable tableName="invoice">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="number" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount" type="INT"/>
+            <column name="memo" type="VARCHAR(500)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="invoice"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="2" author="demo">
+        <!-- ML004: NOT NULL without default -->
+        <addColumn tableName="invoice">
+            <column name="currency" type="CHAR(3)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="issued_by" type="VARCHAR(64)" defaultValue="system">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="3" author="demo">
+        <!-- ML001: INT -> DECIMAL is a type change -->
+        <modifyDataType tableName="invoice" columnName="amount" newDataType="DECIMAL(12,2)"/>
+        <!-- no finding: 500 -> 1000 stays on two length bytes -->
+        <modifyDataType tableName="invoice" columnName="memo" newDataType="VARCHAR(1000)"/>
+    </changeSet>
+
+    <changeSet id="4" author="demo">
+        <!-- ML003 + ML002 -->
+        <renameColumn tableName="invoice" oldColumnName="number" newColumnName="invoice_number"
+                      columnDataType="VARCHAR(20)"/>
+        <dropColumn tableName="invoice" columnName="memo"/>
+    </changeSet>
+
+    <changeSet id="5" author="demo">
+        <!-- ML004 (warning) and ML005 -->
+        <addNotNullConstraint tableName="invoice" columnName="amount" columnDataType="DECIMAL(12,2)"/>
+        <update tableName="invoice">
+            <column name="currency" value="EUR"/>
+        </update>
+        <delete tableName="invoice">
+            <where>amount = 0</where>
+        </delete>
+    </changeSet>
+
+    <changeSet id="6" author="demo" dbms="postgresql">
+        <!-- other database: skipped -->
+        <dropTable tableName="invoice"/>
+    </changeSet>
+
+    <changeSet id="7" author="demo" dbms="mysql">
+        <!-- raw SQL inside a changeSet goes through the same SQL parser -->
+        <sql>ALTER TABLE invoice ADD FULLTEXT INDEX ft_number (invoice_number);</sql>
+    </changeSet>
+</databaseChangeLog>

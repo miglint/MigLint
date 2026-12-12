@@ -1,0 +1,67 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: demo
+      changes:
+        - createTable:
+            tableName: shipment
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: carrier
+                  type: VARCHAR(30)
+              - column:
+                  name: weight
+                  type: INT
+  - changeSet:
+      id: 2
+      author: demo
+      changes:
+        # ML004
+        - addColumn:
+            tableName: shipment
+            columns:
+              - column:
+                  name: tracking_code
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+        # ML001
+        - modifyDataType:
+            tableName: shipment
+            columnName: weight
+            newDataType: DECIMAL(8,3)
+  - changeSet:
+      id: 3
+      author: demo
+      changes:
+        # ML003, ML002, ML002
+        - renameTable:
+            oldTableName: shipment
+            newTableName: shipments
+        - dropColumn:
+            tableName: shipments
+            columns:
+              - column:
+                  name: carrier
+        - dropTable:
+            tableName: shipment_archive
+      rollback:
+        - dropTable:
+            tableName: this_is_a_rollback_and_is_ignored
+  - changeSet:
+      id: 4
+      author: demo
+      changes:
+        # ML005
+        - delete:
+            tableName: shipments
+        - sql:
+            dbms: mysql
+            sql: UPDATE shipments SET weight = 0

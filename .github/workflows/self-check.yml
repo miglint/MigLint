@@ -1,0 +1,13 @@
+# Runs the action from this repository on its own pull requests, so the action itself is exercised.
+name: miglint
+on: pull_request
+jobs:
+  miglint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          path: examples

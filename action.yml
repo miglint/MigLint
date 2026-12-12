@@ -1,0 +1,35 @@
+# Composite GitHub Action. NOT yet tested on GitHub: the repository is not published.
+name: miglint
+description: Deterministic safety check for Flyway and Liquibase migrations (MySQL/MariaDB first)
+inputs:
+  path:
+    description: Directory to scan
+    default: "."
+  dialect:
+    description: auto | mysql | postgres | other
+    default: auto
+  fail-on:
+    description: error | warning | never
+    default: error
+  diff-base:
+    description: Git ref to compare with. Only findings on lines added since this ref are reported. Empty scans everything.
+    default: ${{ github.event.pull_request.base.sha }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: python -m pip install --quiet pyyaml
+    - shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+        MIGLINT_PATH: ${{ inputs.path }}
+        MIGLINT_DIALECT: ${{ inputs.dialect }}
+        MIGLINT_FAIL_ON: ${{ inputs.fail-on }}
+        MIGLINT_DIFF_BASE: ${{ inputs.diff-base }}
+      run: |
+        args=(scan "$MIGLINT_PATH" --dialect "$MIGLINT_DIALECT" --fail-on "$MIGLINT_FAIL_ON" --format github)
+        if [ -n "$MIGLINT_DIFF_BASE" ]; then args+=(--diff-base "$MIGLINT_DIFF_BASE"); fi
+        python -m miglint "${args[@]}"
