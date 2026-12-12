@@ -1,6 +1,8 @@
-# Composite GitHub Action. NOT yet tested on GitHub: the repository is not published.
 name: miglint
 description: Deterministic safety check for Flyway and Liquibase migrations (MySQL/MariaDB first)
+branding:
+  icon: database
+  color: blue
 inputs:
   path:
     description: Directory to scan

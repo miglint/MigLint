@@ -7,6 +7,10 @@ changes would copy a table, block writes, or break the application version that 
 during a rolling deploy. No database connection, no server, no AI. Your SQL never leaves the machine
 that runs the check.
 
+**Website and Team waitlist:** <https://miglint.help-miglint.workers.dev>
+
+![GitHub pull request diff with two miglint annotations: a failing ML001 check on an ALTER TABLE that changes a column from VARCHAR(255) to TEXT, and an ML003 warning on a column rename](assets/pr-preview.png)
+
 > **Status: early release (0.1).** The rule set is small, the SQL parser is partial, and precision
 > has only been measured on small hand-checked samples. See [Limits](#limits). Feedback on false
 > positives is the most useful thing you can send.
@@ -27,6 +31,8 @@ miglint 0.1.0: 2 flyway; 2 migration units; dialect mysql; 1 error(s), 1 warning
 Python 3.10+. No dependencies, except `pyyaml` for YAML changelogs and for `.miglint.yml`.
 
 ```bash
+git clone https://github.com/Miglint/miglint.git
+cd miglint
 pip install pyyaml
 python -m miglint scan path/to/repo                 # human output
 python -m miglint scan . --diff-base origin/main    # pull request mode: only lines added since that ref
@@ -160,6 +166,21 @@ miglint's angle is precision without a connection and the deploy-compatibility r
 
 miglint is a fixed rule set, so the same migration always gets the same verdict. It is meant to run
 next to an AI reviewer, not instead of one: the SARIF and JSON outputs are there to be consumed.
+
+## Team (planned)
+
+Everything in this repository is free and stays free: the CLI, the GitHub Action and every rule.
+
+A paid Team layer for organizations is planned and **not built yet**. It is about governance across
+many repositories, without ever holding a database credential:
+
+- One policy for the whole organization instead of a `.miglint.yml` copied into every repository.
+- `miglint:ignore` exceptions that need an approval, with a record of who approved what and why.
+- Slack alerts when a risky migration is opened or an exception is approved.
+- Real table sizes kept in sync from statistics you upload yourself.
+
+Whether it gets built depends on the waitlist:
+[join it here](https://miglint.help-miglint.workers.dev/#waitlist).
 
 ## Limits
 
